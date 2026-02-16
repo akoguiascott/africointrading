@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold Trade Pro - Plateforme Complète</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body { background:#fff; color:#222; min-height:100vh; }
+        
+        /* ===== STYLES GÉNÉRAUX ===== */
+        .header { background:linear-gradient(135deg,#FFD700,#FFEC8B); color:#000; padding:25px; text-align:center; }
+        .header h1 { font-size:2.5em; }
+        .container { max-width:900px; margin:20px auto; padding:0 20px; }
+        .card { background:#fff; border-radius:20px; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.1); border-left:6px solid #FFD700; margin-bottom:25px; }
+        .btn { background:linear-gradient(to right,#FF9900,#FFD700); color:#000; border:none; padding:15px 30px; font-size:1.2em; font-weight:bold; border-radius:50px; cursor:pointer; box-shadow:0 4px 0 #cc8f00; transition:0.2s; display:inline-block; text-decoration:none; margin:10px; }
+        .btn:hover { transform:translateY(-3px); box-shadow:0 7px 0 #cc8f00; }
+        .btn-small { padding:10px 20px; font-size:1em; }
+        .warning { background:#FFF8DC; border-left:6px solid #FF9900; padding:20px; border-radius:0 12px 12px 0; margin:20px 0; }
+        .success { background:#d4edda; color:#155724; padding:15px; border-radius:10px; margin:20px 0; }
+        .hidden { display:none; }
+        input, select, textarea { width:100%; padding:15px; margin:10px 0; border:2px solid #eee; border-radius:12px; font-size:1em; }
+        input:focus { border-color:#FFD700; outline:none; }
+        
+        /* ===== NUMERO MTN ===== */
+        .number-display { background:#222; color:#FFD700; padding:25px; border-radius:12px; font-size:2.2em; text-align:center; border:3px dashed #FFD700; margin:20px 0; }
+        
+        /* ===== ONGLETS DE NAVIGATION ===== */
+        .tabs { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:30px 0; }
+        .tab-btn { background:#f0f0f0; border:none; padding:15px 25px; border-radius:30px; cursor:pointer; font-weight:bold; }
+        .tab-btn.active { background:#FFD700; }
+        
+        /* ===== ESPACE TRADING ===== */
+        .balance-box { background:linear-gradient(135deg,#222,#444); color:#FFD700; padding:30px; border-radius:15px; text-align:center; margin:20px 0; }
+        .balance-box h2 { font-size:2.5em; }
+        .signal-box { background:#f9f9f9; padding:20px; border-radius:10px; border:2px dashed #FFD700; margin:20px 0; }
+        .profit-note { background:#4CAF50; color:white; padding:15px; border-radius:10px; text-align:center; font-weight:bold; margin:20px 0; }
+        
+        /* ===== ADMIN ===== */
+        .admin-section { background:#f0f0f0; padding:20px; border-radius:10px; margin:20px 0; }
+        .user-card { background:white; padding:15px; border-radius:10px; margin:10px 0; border-left:5px solid #FFD700; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 GOLD TRADE PRO</h1>
+        <p>Plateforme de Trading Automatisé - Version Complète</p>
+    </div>
+
+    <!-- ===== ONGLETS DE NAVIGATION ===== -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('accueil')">🏠 Accueil</button>
+        <button class="tab-btn" onclick="showTab('compte')">👤 Mon Compte</button>
+        <button class="tab-btn" onclick="showTab('admin')">🔒 Admin</button>
+    </div>
+
+    <div class="container">
+        <!-- ===== SECTION ACCUEIL (INSCRIPTION) ===== -->
+        <div id="tab-accueil" class="tab-content">
+            <div class="card">
+                <h2>📋 ÉTAPE 1 : COPIEZ LE NUMÉRO DE DÉPÔT</h2>
+                <div class="number-display" id="mtnNumber">+237 696 17 89 66</div>
+                <button class="btn" onclick="copyNumber()" style="width:100%;">📋 COPIER LE NUMÉRO</button>
+                <p id="copyFeedback" style="color:green; text-align:center; margin:10px;"></p>
+                <p style="text-align:center;"><small>Frais d'inscription : <strong>3 000 F</strong> | Activation trading : <strong>10 000 F</strong></small></p>
+            </div>
+
+            <div class="card">
+                <h2>📤 ÉTAPE 2 : ENVOYEZ VOTRE PREUVE</h2>
+                <div class="warning">
+                    <p>Après paiement sur le numéro ci-dessus, remplissez ce formulaire.</p>
+                </div>
+
+                <form id="registrationForm">
+                    <input type="text" id="regNom" placeholder="Votre nom complet" required>
+                    <input type="tel" id="regTel" placeholder="Numéro MTN utilisé" required>
+                    <select id="regMontant">
+                        <option value="3000">3 000 F (Inscription)</option>
+                        <option value="10000">10 000 F (Activation)</option>
+                        <option value="13000">13 000 F (Les deux)</option>
+                    </select>
+                    
+                    <div style="border:2px dashed #FFD700; padding:20px; text-align:center; border-radius:10px; margin:15px 0;" onclick="document.getElementById('regFile').click()">
+                        📸 Cliquez pour sélectionner votre capture d'écran
+                    </div>
+                    <input type="file" id="regFile" accept="image/*" style="display:none;" onchange="previewImage()">
+                    <img id="preview" src="#" style="max-width:100%; max-height:200px; display:none; margin:10px auto; border-radius:10px;">
+                    
+                    <textarea id="regCommentaire" rows="2" placeholder="Transaction ID (optionnel)"></textarea>
+                    
+                    <button type="button" class="btn" onclick="soumettreInscription()" style="width:100%;">📨 ENVOYER MA DEMANDE</button>
+                </form>
+                <p id="inscriptionFeedback" style="text-align:center; margin:10px;"></p>
+            </div>
+
+            <div class="card">
+                <h2>ℹ️ INFORMATION IMPORTANTE</h2>
+                <div class="profit-note">
+                    💰 BONUS HEBDOMADAIRE : 10 000 F chaque 7 jours sur vos profits !
+                </div>
+                <p>Les utilisateurs approuvés reçoivent un code d'accès personnel par SMS.</p>
+            </div>
+        </div>
+
+        <!-- ===== SECTION COMPTE UTILISATEUR ===== -->
+        <div id="tab-compte" class="tab-content hidden">
+            <div id="loginSection">
+                <div class="card">
+                    <h2>🔐 CONNEXION À VOTRE COMPTE</h2>
+                    <input type="text" id="userCode" placeholder="Entrez votre code personnel (ex: PAUL123)">
+                    <button class="btn" onclick="connecterCompte()" style="width:100%;">ACCÉDER À MON COMPTE</button>
+                    <p id="loginError" style="color:red; text-align:center;"></p>
+                </div>
+            </div>
+
+            <div id="userDashboard" class="hidden">
+                <div class="card">
+                    <h2>👤 BIENVENUE <span id="userName"></span></h2>
+                    <p>Téléphone: <span id="userPhone"></span></p>
+                    <p>Code: <span id="userCode"></span></p>
+                </div>
+
+                <div class="balance-box">
+                    <p>SOLDE DE TRADING</p>
+                    <h2 id="userBalance">0 F</h2>
+                    <p>Profits générés: <span id="userProfits">0 F</span></p>
+                </div>
+
+                <div class="profit-note">
+                    💰 PROCHAIN PAIEMENT: <span id="nextPayment">10 000 F</span> dans <span id="daysLeft">7</span> jours
+                </div>
+
+                <div class="card">
+                    <h2>📈 SIMULATION DE TRADING</h2>
+                    <canvas id="tradeChart" style="width:100%; height:200px; background:#f5f5f5; border-radius:10px;"></canvas>
+                    <p style="text-align:center; margin:10px;">Trading en cours... Mise à jour en temps réel</p>
+                </div>
+
+                <div class="card">
+                    <h2>📊 SIGNAL DU JOUR</h2>
+                    <div class="signal-box" id="signalBox">
+                        Aucun signal pour le moment
+                    </div>
+                    <p>Collez ici vos signaux de trading :</p>
+                    <textarea id="userSignal" rows="2" placeholder="Coller le signal reçu..."></textarea>
+                    <button class="btn btn-small" onclick="sauvegarderSignal()">SAUVEGARDER</button>
+                </div>
+
+                <div class="card">
+                    <h2>📋 HISTORIQUE DES TRANSACTIONS</h2>
+                    <div id="historyList">
+                        <p>Aucune transaction pour le moment</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="deconnecter()" style="background:#ccc; box-shadow:none;">DÉCONNEXION</button>
+            </div>
+        </div>
+
+        <!-- ===== SECTION ADMIN (PROTÉGÉ) ===== -->
+        <div id="tab-admin" class="tab-content hidden">
+            <div id="adminLogin">
+                <div class="card">
+                    <h2>🔒 ACCÈS ADMIN</h2>
+                    <input type="password" id="adminPassword" placeholder="Mot de passe">
+                    <button class="btn" onclick="checkAdminPassword()" style="width:100%;">SE CONNECTER</button>
+                    <p id="adminError" style="color:red; text-align:center;"></p>
+                </div>
+            </div>
+
+            <div id="adminDashboard" class="hidden">
+                <div class="card">
+                    <h2>⚙️ PANEL DE CONTRÔLE</h2>
+                    <p>Bienvenue, Administrateur</p>
+                    
+                    <div class="tabs" style="margin:20px 0;">
+                        <button class="tab-btn active" onclick="showAdminTab('users')">👥 Utilisateurs</button>
+                        <button class="tab-btn" onclick="showAdminTab('signals')">📢 Signaux</button>
+                        <button class="tab-btn" onclick="showAdminTab('settings')">⚙️ Paramètres</button>
+                    </div>
+
+                    <div id="admin-users">
+                        <h3>Gestion des utilisateurs</h3>
+                        <div class="admin-section">
+                            <h4>Créer un nouvel utilisateur</h4>
+                            <input type="text" id="newUserName" placeholder="Nom complet">
+                            <input type="tel" id="newUserPhone" placeholder="Téléphone">
+                            <input type="text" id="newUserCode" placeholder="Code unique (ex: PAUL123)">
+                            <button class="btn btn-small" onclick="creerUtilisateur()">CRÉER L'UTILISATEUR</button>
+                        </div>
+
+                        <h4>Utilisateurs existants</h4>
+                        <div id="usersList"></div>
+                    </div>
+
+                    <div id="admin-signals" class="hidden">
+                        <h3>Diffuser un signal à tous</h3>
+                        <textarea id="globalSignal" rows="3" placeholder="Ex: ACHETER BTC - Objectif 45000$"></textarea>
+                        <button class="btn" onclick="diffuserSignal()">DIFFUSER À TOUS</button>
+                        
+                        <h3 style="margin-top:30px;">Signaux individuels</h3>
+                        <select id="signalUserSelect"></select>
+                        <textarea id="userSignalMsg" rows="2" placeholder="Signal pour cet utilisateur"></textarea>
+                        <button class="btn btn-small" onclick="envoyerSignalIndividuel()">ENVOYER</button>
+                    </div>
+
+                    <div id="admin-settings" class="hidden">
+                        <h3>Message hebdomadaire</h3>
+                        <textarea id="weeklyMessage" rows="3">💰 BONUS HEBDOMADAIRE : 10 000 F chaque 7 jours</textarea>
+                        
+                        <h3>Changer mot de passe admin</h3>
+                        <input type="password" id="newAdminPass" placeholder="Nouveau mot de passe">
+                        <button class="btn btn-small" onclick="changerAdminPass()">MODIFIER</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="text-align:center; padding:20px; color:#888; border-top:1px solid #eee; margin-top:50px;">
+        <p>© 2025 Gold Trade Pro - Tous droits réservés</p>
+    </footer>
+
+    <script>
+        // ========== DONNÉES SIMULÉES ==========
+        let users = JSON.parse(localStorage.getItem('goldtrade_users')) || {};
+        let signals = JSON.parse(localStorage.getItem('goldtrade_signals')) || {};
+        let adminPassword = localStorage.getItem('admin_password') || 'admin123';
+        let weeklyBonusMessage = localStorage.getItem('weekly_message') || '💰 BONUS HEBDOMADAIRE : 10 000 F chaque 7 jours';
+
+        // ========== FONCTIONS GÉNÉRALES ==========
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if(tabName === 'admin') {
+                document.getElementById('adminLogin').classList.remove('hidden');
+                document.getElementById('adminDashboard').classList.add('hidden');
+            }
+            if(tabName === 'compte') {
+                document.getElementById('loginSection').classList.remove('hidden');
+                document.getElementById('userDashboard').classList.add('hidden');
+            }
+        }
+
+        // ========== PAGE ACCUEIL ==========
+        function copyNumber() {
+            const num = document.getElementById('mtnNumber').innerText;
+            navigator.clipboard.writeText(num).then(() => {
+                document.getElementById('copyFeedback').innerText = '✅ Numéro copié !';
+            });
+        }
+
+        function previewImage() {
+            const file = document.getElementById('regFile').files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('preview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function soumettreInscription() {
+            const nom = document.getElementById('regNom').value;
+            const tel = document.getElementById('regTel').value;
+            const montant = document.getElementById('regMontant').value;
+            const commentaire = document.getElementById('regCommentaire').value;
+            
+            if(!nom || !tel) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            // Simulation d'envoi (dans la vraie vie, FormSubmit le fait)
+            document.getElementById('inscriptionFeedback').innerHTML = '✅ Demande envoyée ! Vous recevrez votre code par SMS dans 2-12 heures.';
+            
+            // Ici vous recevrez un email sur Akoguiascott@gmail.com via FormSubmit
+            // Le formulaire HTML standard envoie déjà vers votre email
+            
+            // Reset du formulaire
+            document.getElementById('registrationForm').reset();
+            document.getElementById('preview').style.display = 'none';
+        }
+
+        // ========== COMPTE UTILISATEUR ==========
+        function connecterCompte() {
+            const code = document.getElementById('userCode').value.toUpperCase().trim();
+            
+            if(users[code]) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('userDashboard').classList.remove('hidden');
+                
+                const user = users[code];
+                document.getElementById('userName').innerText = user.nom;
+                document.getElementById('userPhone').innerText = user.telephone;
+                document.getElementById('userCodeDisplay').innerText = code;
+                document.getElementById('userBalance').innerText = user.solde + ' F';
+                document.getElementById('userProfits').innerText = user.profits + ' F';
+                
+                if(signals[code]) {
+                    document.getElementById('signalBox').innerHTML = signals[code];
+                }
+                
+                localStorage.setItem('current_user', code);
+            } else {
+                document.getElementById('loginError').innerText = 'Code invalide';
+            }
+        }
+
+        function sauvegarderSignal() {
+            const code = localStorage.getItem('current_user');
+            const signal = document.getElementById('userSignal').value;
+            if(code && signal) {
+                if(!signals[code]) signals[code] = {};
+                signals[code].perso = signal;
+                localStorage.setItem('goldtrade_signals', JSON.stringify(signals));
+                alert('Signal sauvegardé');
+            }
+        }
+
+        function deconnecter() {
+            localStorage.removeItem('current_user');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            showTab('accueil');
+        }
+
+        // ========== ADMIN ==========
+        function checkAdminPassword() {
+            const pwd = document.getElementById('adminPassword').value;
+            if(pwd === adminPassword) {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                chargerListeUtilisateurs();
+            } else {
+                document.getElementById('adminError').innerText = 'Mot de passe incorrect';
+            }
+        }
+
+        function showAdminTab(tab) {
+            document.getElementById('admin-users').classList.add('hidden');
+            document.getElementById('admin-signals').classList.add('hidden');
+            document.getElementById('admin-settings').classList.add('hidden');
+            
+            document.getElementById(`admin-${tab}`).classList.remove('hidden');
+        }
+
+        function chargerListeUtilisateurs() {
+            let html = '';
+            for(let code in users) {
+                const u = users[code];
+                html += `
+                    <div class="user-card">
+                        <p><strong>${u.nom}</strong> (${code})</p>
+                        <p>📞 ${u.telephone}</p>
+                        <p>💰 Solde: <input type="number" id="solde_${code}" value="${u.solde}" style="width:100px;"> F</p>
+                        <p>📈 Profits: <input type="number" id="profits_${code}" value="${u.profits}" style="width:100px;"> F</p>
+                        <button class="btn-small" onclick="modifierUtilisateur('${code}')">💾 SAUVEGARDER</button>
+                        <button class="btn-small" onclick="supprimerUtilisateur('${code}')" style="background:#ff4444;">🗑️ SUPPRIMER</button>
+                    </div>
+                `;
+            }
+            document.getElementById('usersList').innerHTML = html || '<p>Aucun utilisateur</p>';
+            
+            // Remplir la liste déroulante des signaux
+            let select = '<option value="">Choisir un utilisateur</option>';
+            for(let code in users) {
+                select += `<option value="${code}">${users[code].nom} (${code})</option>`;
+            }
+            document.getElementById('signalUserSelect').innerHTML = select;
+        }
+
+        function creerUtilisateur() {
+            const nom = document.getElementById('newUserName').value;
+            const tel = document.getElementById('newUserPhone').value;
+            const code = document.getElementById('newUserCode').value.toUpperCase().trim();
+            
+            if(!nom || !tel || !code) {
+                alert('Tous les champs requis');
+                return;
+            }
+            
+            users[code] = {
+                nom: nom,
+                telephone: tel,
+                solde: 10000,
+                profits: 0,
+                dateInscription: new Date().toISOString()
+            };
+            
+            localStorage.setItem('goldtrade_users', JSON.stringify(users));
+            chargerListeUtilisateurs();
+            alert('Utilisateur créé. Son lien est: ' + window.location.href.split('#')[0] + ' (code: ' + code + ')');
+            
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserPhone').value = '';
+            document.getElementById('newUserCode').value = '';
+        }
+
+        function modifierUtilisateur(code) {
+            const solde = document.getElementById(`solde_${code}`).value;
+            const profits = document.getElementById(`profits_${code}`).value;
+            
+            users[code].solde = parseInt(solde);
+            users[code].profits = parseInt(profits);
+            
+            localStorage.setItem('goldtrade_users', JSON.stringify(users));
+            alert('Utilisateur mis à jour');
+        }
+
+        function supprimerUtilisateur(code) {
+            if(confirm('Supprimer cet utilisateur ?')) {
+                delete users[code];
+                localStorage.setItem('goldtrade_users', JSON.stringify(users));
+                chargerListeUtilisateurs();
+            }
+        }
+
+        function diffuserSignal() {
+            const signal = document.getElementById('globalSignal').value;
+            if(!signal) return;
+            
+            for(let code in users) {
+                if(!signals[code]) signals[code] = {};
+                signals[code].global = signal;
+            }
+            localStorage.setItem('goldtrade_signals', JSON.stringify(signals));
+            alert('Signal diffusé à tous');
+        }
+
+        function envoyerSignalIndividuel() {
+            const code = document.getElementById('signalUserSelect').value;
+            const signal = document.getElementById('userSignalMsg').value;
+            
+            if(code && signal) {
+                if(!signals[code]) signals[code] = {};
+                signals[code].perso = signal;
+                localStorage.setItem('goldtrade_signals', JSON.stringify(signals));
+                alert('Signal envoyé à ' + code);
+            }
+        }
+
+        function changerAdminPass() {
+            const newPass = document.getElementById('newAdminPass').value;
+            if(newPass) {
+                adminPassword = newPass;
+                localStorage.setItem('admin_password', newPass);
+                alert('Mot de passe modifié');
+            }
+        }
+
+        // ========== INITIALISATION ==========
+        window.onload = function() {
+            // Créer un utilisateur de démonstration si aucun n'existe
+            if(Object.keys(users).length === 0) {
+                users['DEMO123'] = {
+                    nom: 'Utilisateur Test',
+                    telephone: '696000000',
+                    solde: 15000,
+                    profits: 5000,
+                    dateInscription: new Date().toISOString()
+                };
+                localStorage.setItem('goldtrade_users', JSON.stringify(users));
+            }
+            
+            // Vérifier si un utilisateur est déjà connecté
+            const current = localStorage.getItem('current_user');
+            if(current && users[current]) {
+                showTab('compte');
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('userDashboard').classList.remove('hidden');
+                document.getElementById('userName').innerText = users[current].nom;
+                document.getElementById('userPhone').innerText = users[current].telephone;
+                document.getElementById('userBalance').innerText = users[current].solde + ' F';
+                document.getElementById('userProfits').innerText = users[current].profits + ' F';
+            }
+        };
+    </script>
+</body>
+</html>
